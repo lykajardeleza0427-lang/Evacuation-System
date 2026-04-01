@@ -1,0 +1,173 @@
+:root { 
+    --maroon: #a21722; 
+    --cream: #f1e6ce; 
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+#visualizer {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+.section { 
+    display: flex; 
+    height: 100vh; 
+    width: 100%; 
+}
+
+#sidebar { 
+    width: 300px; 
+    background: #222; 
+    color: white; 
+    padding: 20px; 
+    z-index: 1000; 
+}
+
+/* Container to put title and button on one line */
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.sidebar-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+/* Compact button style */
+.header-reset-btn {
+    background-color: var(--maroon);
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: bold;
+    transition: opacity 0.3s;
+}
+
+.header-reset-btn:hover {
+    opacity: 0.8;
+}
+
+#map {
+    height: 100vh !important; /* Force full viewport height */
+    width: 100%;
+    background-color: #242424; /* Darker placeholder so you know it's loading */
+    z-index: 1;
+}
+
+.results-box { 
+    display: none; 
+    margin-top: 20px; 
+    background: #333; 
+    padding: 10px; 
+    border-radius: 5px; 
+}
+
+.results-box p {
+    margin: 2px 0; 
+    padding: 0;
+    line-height: 1.2; 
+    font-size: 0.9rem; 
+}
+
+.results-box strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.weather-box, .search-box {
+    background: #333;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border-left: 4px solid #a21722;
+}
+#address-input {
+    width: 90%;
+    padding: 8px;
+    background: #444;
+    border: 1px solid #555;
+    color: white;
+    border-radius: 4px;
+}
+
+/* ADD to your style.css */
+#geocoder-container {
+    width: 100%;
+    position: relative;
+}
+
+/* Makes the search input fill the sidebar width */
+.leaflet-control-geocoder {
+    position: relative !important;
+    margin: 0 !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+/* Ensure the search bar stays expanded and visible */
+.leaflet-control-geocoder-form {
+    display: block !important; /* Prevents collapsing */
+}
+
+.leaflet-control-geocoder-form input {
+    display: block !important;
+    width: 100% !important;
+    height: 40px;
+    background: #444 !important; /* Matches your 'Manual Search' box */
+    color: white !important;
+    padding: 10px 10px 10px 35px !important; /* Space for the magnifying glass */
+    border: 1px solid #555 !important;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.leaflet-control-geocoder-icon {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    filter: invert(1); /* Makes the black icon white */
+    z-index: 10;
+}
+
+/* Styles the suggestion dropdown list */
+.leaflet-control-geocoder-alternatives {
+    background: #333 !important;
+    border: 1px solid var(--maroon) !important;
+    color: white !important;
+    width: 100% !important;
+    position: absolute;
+    z-index: 1001;
+}
+
+/* Optional: remove the 'expanded' animation since it's now permanent */
+.leaflet-control-geocoder-expanded .leaflet-control-geocoder-form {
+    width: 100% !important;
+}
+
+.leaflet-interactive[stroke="red"] {
+    stroke-width: 2;
+    stroke-dasharray: 5, 5;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+    100% { opacity: 0.4; }
+}

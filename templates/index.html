@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Davao Evacuation Visualizer</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+</head>
+<body>
+    <div id="visualizer" class="section active">
+        <div id="sidebar">
+            <div class="sidebar-header">
+                <h2>Davao Route</h2>
+                <button class="header-reset-btn" onclick="window.location.reload()">Reset</button>
+            </div>
+            
+            <div class="search-box">
+                <h3>Find Location</h3>
+                <div id="geocoder-container"></div>
+                <p style="font-size: 0.8rem; color: #bbb; margin-top: 8px"> 
+                    * Suggestions limited to Davao City area.
+                    </p>
+            </div>
+
+            <div class="weather-box">
+                <h3>Disaster Scenarios</h3>
+                <p style="font-size: 0.8rem; color: #ccc; margin-bottom: 8px;">Select a simulated event to observe route changes:</p>
+                <select id="scenario-select" onchange="handleMapClick(currentMarker.getLatLng(), false)" style="width: 100%; padding: 8px; background: #444; color: white; border: 1px solid var(--maroon);">
+                    <option value="none">☀️ Clear Conditions (Normal)</option>
+                    <option value="davao_river">🌊 Davao River Overflow (Bankerohan)</option>
+                    <option value="matina_flash">🌧️ Matina Pangi Flash Flood</option>
+                    <option value="ma_a_landslide">⛰️ Ma-a Road Blockage</option>
+                </select>
+            </div>
+
+            <select id="theme-select" onchange="changeTheme()" style="width: 100%; margin-top: 15px;">
+                <option value="dark">Dark Mode</option>
+                <option value="streets" selected>Streets</option>
+                <option value="satellite">Satellite</option>
+            </select>
+
+            <div id="results-panel" class="results-box" style="display:none;">
+                <h3>Evacuation Metrics</h3>
+                
+                <div class="algorithm-res" style="color: #28a745; margin-bottom: 5px;">
+                    <strong>Dijkstra (Solid Green)</strong>
+                    <p>Execution: <span id="d-time"></span></p>
+                    <p>ETA: <span id="d-eta"></span></p>
+                    <p>Distance: <span id="d-dist"></span></p> 
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid #444; margin: 8px 0;">
+
+                <div class="algorithm-res" style="color: #ff8c00; margin-top: 5px;">
+                    <strong>A* (Orange Dashed)</strong>
+                    <p>Execution: <span id="a-time"></span></p>
+                    <p>ETA: <span id="a-eta"></span></p>
+                    <p>Distance: <span id="a-dist"></span></p> 
+                </div>
+            </div>
+            
+        </div> 
+        <div id="map"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+</body>
+</html>
