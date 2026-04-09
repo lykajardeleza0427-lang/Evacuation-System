@@ -29,6 +29,24 @@ body, html {
     color: white; 
     padding: 20px; 
     z-index: 1000; 
+
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;       /* Enables vertical scrolling */
+    max-height: 100vh;      /* Limits height to the screen size */
+    box-sizing: border-box;
+}
+
+/* Optional: Make the scrollbar look cleaner for your presentation */
+#sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+#sidebar::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 3px;
+}
+#sidebar::-webkit-scrollbar-thumb:hover {
+    background: var(--maroon);
 }
 
 /* Container to put title and button on one line */
@@ -74,6 +92,9 @@ body, html {
     background: #333; 
     padding: 10px; 
     border-radius: 5px; 
+    border-left: 4px solid #28a745; /* Optional: changed color to green to match Dijkstra */
+    flex-shrink: 0; /* CRITICAL: This ensures the box doesn't collapse to 0 height */
+    margin-bottom: 30px;
 }
 
 .results-box p {
@@ -88,12 +109,13 @@ body, html {
     margin-bottom: 4px;
 }
 
-.weather-box, .search-box {
+.weather-box, .search-box, .results-box {
     background: #333;
     padding: 15px;
     border-radius: 8px;
     margin-bottom: 15px;
     border-left: 4px solid #a21722;
+    flex-shrink: 0;
 }
 #address-input {
     width: 90%;

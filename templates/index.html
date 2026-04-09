@@ -7,63 +7,78 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
-    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
 
 </head>
 <body>
     <div id="visualizer" class="section active">
         <div id="sidebar">
-            <div class="sidebar-header">
-                <h2>Davao Route</h2>
-                <button class="header-reset-btn" onclick="window.location.reload()">Reset</button>
-            </div>
-            
-            <div class="search-box">
-                <h3>Find Location</h3>
-                <div id="geocoder-container"></div>
-                <p style="font-size: 0.8rem; color: #bbb; margin-top: 8px"> 
-                    * Suggestions limited to Davao City area.
-                    </p>
-            </div>
+    <div class="sidebar-header">
+        <h2>Davao Route</h2>
+        <button class="header-reset-btn" onclick="window.location.reload()">Reset</button>
+    </div>
+    
+    <div class="search-box">
+        <h3>Find Location</h3>
+        <div id="geocoder-container"></div>
+        <p style="font-size: 0.8rem; color: #bbb; margin-top: 8px">* Suggestions limited to Davao City area.</p>
+    </div>
 
-            <div class="weather-box">
-                <h3>Disaster Scenarios</h3>
-                <p style="font-size: 0.8rem; color: #ccc; margin-bottom: 8px;">Select a simulated event to observe route changes:</p>
-                <select id="scenario-select" onchange="handleMapClick(currentMarker.getLatLng(), false)" style="width: 100%; padding: 8px; background: #444; color: white; border: 1px solid var(--maroon);">
-                    <option value="none">☀️ Clear Conditions (Normal)</option>
-                    <option value="davao_river">🌊 Davao River Overflow (Bankerohan)</option>
-                    <option value="matina_flash">🌧️ Matina Pangi Flash Flood</option>
-                    <option value="ma_a_landslide">⛰️ Ma-a Road Blockage</option>
-                </select>
-            </div>
+    <div class="weather-box">
+        <h3>Travel Mode</h3>
+        <div style="padding: 10px; background: #444; border-radius: 4px; border: 1px solid #28a745; color: #fff;">
+            🚗 <strong>Driving Only</strong>
+            <p style="font-size: 0.75rem; color: #bbb; margin: 5px 0 0 0;">Routes follow Davao traffic rules & road network.</p>
+        </div>
+        <input type="hidden" id="mode-select" value="driving">
+    </div>
 
-            <select id="theme-select" onchange="changeTheme()" style="width: 100%; margin-top: 15px;">
-                <option value="dark">Dark Mode</option>
-                <option value="streets" selected>Streets</option>
-                <option value="satellite">Satellite</option>
-            </select>
+    <div id="results-panel" class="results-box" style="display:none;">
+        <h3>Optimal Evacuation Route</h3>
+        <div class="algorithm-res" style="color: #28a745;">
+            <p><strong>Destination:</strong> <span id="target-center-name"></span></p>
+            <p><strong>Travel ETA:</strong> <span id="d-eta"></span></p>
+            <p><strong>Total Distance:</strong> <span id="d-dist"></span></p> 
+        </div>
+    </div>
 
-            <div id="results-panel" class="results-box" style="display:none;">
-                <h3>Evacuation Metrics</h3>
-                
-                <div class="algorithm-res" style="color: #28a745; margin-bottom: 5px;">
-                    <strong>Dijkstra (Solid Green)</strong>
-                    <p>Execution: <span id="d-time"></span></p>
-                    <p>ETA: <span id="d-eta"></span></p>
-                    <p>Distance: <span id="d-dist"></span></p> 
-                </div>
+    <div class="weather-box">
+        <h3>Disaster Scenarios</h3>
+        <p style="font-size: 0.8rem; color: #ccc; margin-bottom: 8px;">Select a simulated event:</p>
+        <select id="scenario-select" style="width: 100%; padding: 8px; background: #444; color: white; border: 1px solid var(--maroon);">
+            <option value="none">☀️ Clear Conditions (Normal)</option>
+            <option value="davao_river">🌊 Davao River Overflow (Bankerohan)</option>
+            <option value="matina_flash">🌧️ Matina Pangi Flash Flood</option>
+            <option value="ma_a_landslide">⛰️ Ma-a Road Blockage</option>
+        </select>
+    </div>
 
-                <hr style="border: 0; border-top: 1px solid #444; margin: 8px 0;">
+    <div id="results-panel" class="results-box" style="display:none;">
+    <h3>Optimal Evacuation Route</h3>
+    <div class="algorithm-res" style="color: #28a745;">
+        <p><strong>Destination:</strong> <span id="target-center-name"></span></p>
+        <p><strong>Travel ETA:</strong> <span id="d-eta"></span></p>
+        <p><strong>Total Distance:</strong> <span id="d-dist"></span></p> 
+        <p style="color: #bbb; font-size: 0.7rem; margin-top: 5px;">
+            Execution Speed: <span id="exec-time"></span>
+        </p>
+    </div>
+</div>
 
-                <div class="algorithm-res" style="color: #ff8c00; margin-top: 5px;">
-                    <strong>A* (Orange Dashed)</strong>
-                    <p>Execution: <span id="a-time"></span></p>
-                    <p>ETA: <span id="a-eta"></span></p>
-                    <p>Distance: <span id="a-dist"></span></p> 
-                </div>
-            </div>
-            
-        </div> 
+<div id="loading-overlay" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:9999; background:rgba(0,0,0,0.85); color:white; padding:25px; border-radius:10px; border: 2px solid #a21722; text-align:center; min-width: 200px;">
+    <div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #a21722; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 10px;"></div>
+    <span style="font-weight:bold; letter-spacing: 1px; font-size: 0.9rem;">GENERATING ROUTE...</span>
+</div>
+
+<style>
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+
+    <select id="theme-select" onchange="changeTheme()" style="width: 100%; margin-top: 15px;">
+        <option value="streets" selected>Streets Map</option>
+        <option value="dark">Dark Mode</option>
+        <option value="satellite">Satellite</option>
+    </select>
+</div>
         <div id="map"></div>
     </div>
 
