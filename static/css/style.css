@@ -193,3 +193,15 @@ body, html {
     50% { opacity: 0.8; }
     100% { opacity: 0.4; }
 }
+
+.danger-zone-pulse {
+    stroke-width: 3;
+    stroke-dasharray: 10, 5;
+    animation: danger-glow 2s infinite;
+}
+
+@keyframes danger-glow {
+    0% { opacity: 0.3; stroke: #ff0000; }
+    50% { opacity: 0.7; stroke: #a21722; }
+    100% { opacity: 0.3; stroke: #ff0000; }
+}

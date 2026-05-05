@@ -6,7 +6,7 @@ import time
 
 app = Flask(__name__)
 
-# 1. LOAD THE DATA
+# GRAPH LOADING
 GRAPH_PATH = "davao_drive.graphml"
 if os.path.exists(GRAPH_PATH):
     G = ox.load_graphml(GRAPH_PATH)
@@ -48,6 +48,8 @@ def get_route():
         # UPDATED: Convert MultiDiGraph to DiGraph using new API
         G_simple = ox.convert.to_digraph(G, weight='length')
 
+
+        #NODE FILTERING
         blocked_nodes = set()
         if scenario in HAZARDS:
             h = HAZARDS[scenario]
@@ -70,6 +72,7 @@ def get_route():
         best_path_data = None
         min_dist = float('inf')
 
+        #A* SEARCH
         for name, coords in EVAC_CENTERS.items():
             try:
                 # FIXED: Updated nearest_nodes call for target coordinates

@@ -30,6 +30,7 @@ const evacuationCenters = [
     { name: "Barangay Dominga Hall", lat: 7.2385, lng: 125.4832 }
 ];
 
+//BOUNDARY CHECK
 function isWithinDavao(lat, lng) {
     return lat >= DAVAO_BOUNDS.latMin && lat <= DAVAO_BOUNDS.latMax && lng >= DAVAO_BOUNDS.lngMin && lng <= DAVAO_BOUNDS.lngMax;
 }
@@ -83,22 +84,57 @@ function changeTheme() {
 function updateHazards() {
     const scenario = document.getElementById('scenario-select').value;
     if (hazardZone) map.removeLayer(hazardZone);
+    
     const hData = { 
         "davao_river": [[7.067, 125.603], "Bankerohan"], 
         "matina_flash": [[7.061, 125.594], "Matina"], 
         "ma_a_landslide": [[7.085, 125.585], "Ma-a Road"] 
     };
+
     if (hData[scenario]) {
         hazardZone = L.circle(hData[scenario][0], { 
             color: 'red', 
             fillColor: '#f03', 
             fillOpacity: 0.4, 
-            radius: 440 
+            radius: 440,
+            interactive: false, // Allows clicks to pass through to the map handler
+            className: 'danger-zone-pulse' // New CSS class
         }).addTo(map).bindPopup(`<b>Zone:</b> ${hData[scenario][1]}`);
     }
 }
 
 async function handleMapClick(latlng) {
+    if (!isWithinDavao(latlng.lat, latlng.lng)) {
+        alert("📍 OUTSIDE SERVICE AREA\n\nPlease select a location within Davao City. The evacuation routing algorithm is currently optimized only for Davao City boundaries.");
+        return; // Stop the execution immediately
+    }
+
+    const scenario = document.getElementById('scenario-select').value;
+    
+    // --- NEW DANGER ZONE CHECK ---
+    const hData = { 
+        "davao_river": {coord: [7.067, 125.603], name: "Davao River Overflow"}, 
+        "matina_flash": {coord: [7.061, 125.594], name: "Matina Pangi Flash Flood"}, 
+        "ma_a_landslide": {coord: [7.085, 125.585], name: "Ma-a Road Blockage"} 
+    };
+
+    if (scenario !== "none" && hData[scenario]) {
+        const hazardCenter = L.latLng(hData[scenario].coord);
+        const distanceToCenter = latlng.distanceTo(hazardCenter); // Returns distance in meters
+
+        if (distanceToCenter <= 440) {
+            alert(`⚠️ WARNING: YOU ARE INSIDE THE DANGER ZONE!\n\nLocation: ${hData[scenario].name}\n\nStatus: You are currently within the high-risk area. Please evacuate immediately outside the red circle to find a safe path to an evacuation site.`);
+            
+            // Clear previous UI states
+            routeLayerGroup.clearLayers();
+            document.getElementById('results-panel').style.display = 'none';
+            if (currentMarker) currentMarker.setLatLng(latlng);
+            else currentMarker = L.marker(latlng).addTo(map);
+            
+            return; // STOP execution here so no path is requested from backend
+        }
+    }
+
     const overlay = document.getElementById('loading-overlay');
     const resultsPanel = document.getElementById('results-panel');
     
@@ -109,7 +145,7 @@ async function handleMapClick(latlng) {
     if (currentMarker) currentMarker.setLatLng(latlng);
     else currentMarker = L.marker(latlng).addTo(map);
 
-    const scenario = document.getElementById('scenario-select').value;
+    //const scenario = document.getElementById('scenario-select').value;
     
     try {
         // Fetch with a timeout signal if needed, but the backend nx.has_path fix should solve it
